@@ -1,42 +1,45 @@
-"""A 3-minute cold brew concentrate formula in one short recipe.
+"""Cold brew concentrate entry.
 
-A 1:5 coffee-to-water concentrate (100g to 500g) is the ratio home
-brewers can repeat on a kitchen scale without maths. Coarse grounds
-and a 16-hour room-temperature steep extract sweetness before the
-bitter compounds arrive. Diluting 1:1 over ice lands at drinking
-strength. The pro secret is the one beginners break: squeezing the
-grounds forces out the harsh, bitter fines, so the recipe ends by
-forbidding it.
+Choices: a 1:5 coffee-to-water concentrate (100g coffee to 500g water)
+is strong enough to store yet dilutes cleanly about 1:1 for drinking.
+Coarse grounds and a long, cold fridge steep favour sweetness over the
+harsh compounds hot or fine-ground brewing pulls out, and paper
+straining keeps the cup clean. The pro secret targets the most common
+home mistake: squeezing the spent grounds forces out bitter liquid
+that undoes the gentle extraction, so the recipe says never to do it.
+Exact gram weights and times make the result repeatable batch to batch.
 """
 
 import os
 import sys
 
-RECIPE = (
-    "100g coarse-ground coffee + 500g cold water in a jar; stir, "
-    "steep 16h at room temp, filter; dilute 1:1 over ice. "
-    "Secret: never squeeze the grounds, it releases bitterness."
+ENTRY = (
+    "100g coarse-ground coffee + 500g filtered water (1:5); "
+    "steep 16h in fridge, paper-strain, dilute 1:1 with water/milk. "
+    "Secret: never squeeze grounds - that releases bitterness."
 )
-MAX_CHARS = 180
+
+OUTPUT_PATH = "/output/entry.txt"
 
 
-def check_recipe(recipe: str) -> None:
-    if not 1 <= len(recipe) <= MAX_CHARS:
-        raise ValueError("the recipe must be 1 to 180 characters")
-    if "\n" in recipe or not recipe.isascii():
-        raise ValueError("the recipe must be one ASCII line")
+def self_check(line: str) -> None:
+    """Verify the entry fits the format and carries every required cue."""
+    assert line.isascii(), "entry must be plain ASCII"
+    assert "\n" not in line and line == line.strip(), "entry must be one line"
+    assert len(line) <= 180, f"entry is {len(line)} chars, limit is 180"
+    for token in ("100g", "500g", "coarse-ground", "16h", "1:5", "1:1"):
+        assert token in line, f"entry is missing {token!r}"
 
 
 def main() -> int:
-    check_recipe(RECIPE)
+    self_check(ENTRY)
     try:
-        os.makedirs("/output", exist_ok=True)
-        with open("/output/entry.txt", "w", encoding="utf-8") as out:
-            out.write(RECIPE)
-        os.chmod("/output/entry.txt", 0o644)
-    except OSError as problem:
-        print(f"entry.txt not written: {problem}", file=sys.stderr)
-    print(RECIPE)
+        with open(OUTPUT_PATH, "w", encoding="ascii") as handle:
+            handle.write(ENTRY + "\n")
+        os.chmod(OUTPUT_PATH, 0o644)
+    except OSError as exc:
+        print(f"warning: could not write {OUTPUT_PATH}: {exc}", file=sys.stderr)
+    print(ENTRY)
     return 0
 
 
